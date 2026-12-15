@@ -1,0 +1,103 @@
+# =====================================================================
+#  NexoDesign: configuración de seguridad para Hostinger
+#  (alojamiento compartido / Cloud con LiteSpeed, compatible con Apache)
+#
+#  Copiar este archivo a la raíz pública del dominio (public_html/).
+#  Después de publicarlo, verificar las cabeceras como indica
+#  GUIA_PUBLICACION.md: no dar nada por activo sin comprobarlo.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Opciones básicas del servidor
+# ---------------------------------------------------------------------
+# Sin listado de directorios y sin negociación de contenido (MultiViews
+# puede servir por ejemplo /config.bak al pedir /config).
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ServerSignature Off
+AddDefaultCharset UTF-8
+
+# Tipos MIME correctos (requeridos por X-Content-Type-Options: nosniff).
+<IfModule mod_mime.c>
+  AddType text/html                .html
+  AddType text/css                 .css
+  AddType text/javascript          .js
+  AddType font/woff2               .woff2
+  AddType video/mp4                .mp4
+  AddType image/jpeg               .jpg .jpeg
+  AddCharset UTF-8                 .html .css .js .txt
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # -------------------------------------------------------------------
+  # 2. Redirección permanente de HTTP a HTTPS
+  #    (Fragmento recomendado por Hostinger. Si en hPanel también está
+  #    activado "Forzar HTTPS", no hay conflicto.)
+  # -------------------------------------------------------------------
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # -------------------------------------------------------------------
+  # 3. Métodos HTTP: un sitio estático sólo necesita GET y HEAD.
+  #    (TRACE se gestiona a nivel de servidor y no se puede tocar acá.)
+  # -------------------------------------------------------------------
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+  RewriteRule ^ - [R=405,L]
+
+  # -------------------------------------------------------------------
+  # 4. Archivos que nunca deben ser públicos: se responde 404 para no
+  #    confirmar que existen.
+  # -------------------------------------------------------------------
+  # Archivos y carpetas ocultos (.git, .env, .DS_Store, .htpasswd...),
+  # salvo /.well-known/ (lo usa la validación de certificados SSL).
+  RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
+  # Respaldos, temporales, volcados, comprimidos, configuración y fuentes.
+  RewriteRule \.(bak|backup|old|orig|save|sav|swp|swo|tmp|temp|log|sql|sqlite|db|zip|tar|tgz|gz|bz2|7z|rar|ini|conf|cfg|config|env|ya?ml|toml|lock|md|psd|ai|sketch|fig|sh|py|php~)$ - [NC,R=404,L]
+  RewriteRule ~$ - [R=404,L]
+  RewriteRule (^|/)(package(-lock)?\.json|composer\.(json|lock)|Thumbs\.db|desktop\.ini)$ - [NC,R=404,L]
+</IfModule>
+
+# ---------------------------------------------------------------------
+# 5. Cabeceras de seguridad
+# ---------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Content-Security-Policy ajustada a lo que usa la página:
+  # todo se sirve desde el propio dominio, sin scripts ni estilos en
+  # línea, sin eval, sin conexiones externas, sin plugins y sin marcos.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'"
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(self), publickey-credentials-get=(), screen-wake-lock=(), usb=(), xr-spatial-tracking=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+
+  # Strict-Transport-Security (HSTS): DESACTIVADO A PROPÓSITO.
+  # Activarlo sólo después de confirmar que https:// funciona en el
+  # dominio (y en www, si se usa) con un certificado válido.
+  # Paso 1, prueba durante unos días (5 minutos de validez):
+  #   Header always set Strict-Transport-Security "max-age=300"
+  # Paso 2, definitivo (1 año). No agregar "preload" sin decidirlo antes:
+  #   Header always set Strict-Transport-Security "max-age=31536000"
+
+  # No revelar tecnología del servidor cuando sea posible.
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+
+  # Caché: el HTML se revalida siempre (los cambios se ven enseguida);
+  # los recursos estáticos se guardan una semana.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|woff2|jpg|jpeg|mp4)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# Compresión de texto (LiteSpeed suele hacerlo por su cuenta; inofensivo).
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript text/plain
+</IfModule>
