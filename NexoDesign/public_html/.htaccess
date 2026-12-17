@@ -17,6 +17,12 @@ DirectoryIndex index.html
 ServerSignature Off
 AddDefaultCharset UTF-8
 
+# Páginas de error propias: no muestran la página genérica del hosting
+# (que revela el software del servidor) y responden 404 también a lo
+# prohibido, sin confirmar si existe.
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
 # Tipos MIME correctos (requeridos por X-Content-Type-Options: nosniff).
 <IfModule mod_mime.c>
   AddType text/html                .html
@@ -89,7 +95,7 @@ AddDefaultCharset UTF-8
 
   # Caché: el HTML se revalida siempre (los cambios se ven enseguida);
   # los recursos estáticos se guardan una semana.
-  <FilesMatch "\.html$">
+  <FilesMatch "\.(html|txt)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(css|js|woff2|jpg|jpeg|mp4)$">

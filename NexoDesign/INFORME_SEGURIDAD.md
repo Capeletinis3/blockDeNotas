@@ -8,6 +8,66 @@
 
 ---
 
+## 0. Actualización del 17/12/2026: versión con página de planes
+
+Esta actualización audita la versión definitiva que enviaste (`public_html.zip`): la página de inicio renovada (servicios con enlaces, planes desde $90.000, 14 preguntas frecuentes) y la nueva página **`/planes/`** (páginas web, tiendas online, reservas y turnos, sistemas a medida, mantenimiento, condiciones y preguntas frecuentes). Las secciones 1 a 7 de abajo corresponden a la primera auditoría y siguen vigentes para todo lo compartido (CSP, cabeceras, fuentes, videos, `.htaccess`).
+
+### 0.1 Revisión de la nueva versión
+| Control | Inicio | `/planes/` |
+|---|---|---|
+| Scripts en línea, `eval`, manejadores `on*=` | ninguno | ninguno (la página no usa JavaScript) |
+| Atributos `style=""` y bloques `<style>` | ninguno | ninguno |
+| Formularios, `<iframe>`, `<object>` | ninguno | ninguno |
+| CSP en `<meta>` (respaldo de la cabecera) | presente | presente, idéntica |
+| Recursos de terceros | ninguno | ninguno |
+| Enlaces externos | 2 (WhatsApp, Instagram) con `rel="noopener noreferrer"`, sin `target="_blank"` | 22 a `wa.me/5491138937663`, todos con `rel="noopener noreferrer"` y texto codificado en la URL |
+| IDs duplicados | 0 de 14 | 0 de 34 |
+| Enlaces internos y anclas rotas (incluidas las que van de una página a la otra) | 0 | 0 |
+| Validación HTML (html-validate, reglas recomendadas) | válido | válido (1 sugerencia de estilo: usar `<section>` en lugar de `role="region"`) |
+
+**No se encontraron vulnerabilidades nuevas.** La nueva página respeta todas las restricciones de la primera auditoría, así que funciona sin `unsafe-inline` y sin cambios en la CSP.
+
+### 0.2 Cambios aplicados en esta actualización
+| # | Cambio | Motivo (OWASP) |
+|---|---|---|
+| U1 | **Página de error propia `404.html`**, con `ErrorDocument 404` y `ErrorDocument 403` en `.htaccess`. Usa rutas absolutas, así que se ve bien en cualquier profundidad (por ejemplo `/planes/x/y`). Lleva `noindex` y la misma CSP. | A05, configuración insegura: la página de error genérica del hosting revela el software del servidor. Mostrar también los 403 como "no encontrada" evita confirmar que un archivo protegido existe. |
+| U2 | **`/.well-known/security.txt`** (RFC 9116), con el correo comercial público como contacto y vencimiento el 01/12/2027. | Les da a los investigadores de seguridad una vía para avisarte de un problema en lugar de publicarlo. Usa solo información que ya es pública. |
+| U3 | Caché `no-cache` también para `.txt`. | Que una actualización de `security.txt` se vea enseguida. |
+| U4 | `verificar-produccion.sh` comprueba además `/planes/`, la 404 propia y el `security.txt`. | Verificación después de publicar. |
+
+**Lo que no se tocó:** `index.html`, `planes/index.html`, `planes.css`, `styles.css`, `main.js`, imágenes, videos y fuentes. Son **idénticos byte a byte** a tu zip (verificado: el HTML servido es igual al tuyo en todas las pruebas).
+
+### 0.3 Resultados reales de las pruebas de esta versión
+Mismo entorno que antes (Apache 2.4.58 con el `.htaccess` real, Chromium 158 vía Playwright, Lighthouse 12).
+
+- **Regresión:** se probaron 2 páginas × 3 tamaños (1440, 820 y 390 px) × claro/oscuro = 12 combinaciones. En todas, el HTML servido y el texto visible son idénticos a tu versión. En 4 combinaciones aparecieron franjas de 4 a 7 px de diferencia; como el HTML y los recursos son idénticos, salen del momento en que se tomó la captura.
+- **Consola, CSP y red:** **0** errores de JavaScript, **0** violaciones de CSP, **0** peticiones fallidas y **0** hosts de terceros en las 12 combinaciones. La única línea en consola de la 404 es el propio estado 404 del documento, que es el comportamiento esperado.
+- **Funcionamiento:** la fuente Montserrat carga y las preguntas frecuentes se despliegan. Se probó la navegación con clics reales: Inicio → `planes/#tiendas-online`, Planes → `../#proyectos` y el botón "Comparar todos los planes"; todas llegan a la sección correcta.
+- **Ataques simulados sobre `/planes/`:** quedaron bloqueados `eval` y `new Function` (probados desde un script del mismo origen en `/planes/`), la inyección de `<script src>` externo y de HTML (Trusted Types), los `style=""` inyectados, las imágenes y `fetch` externos, la inyección de `<base>` y el enmarcado desde otro origen.
+- **Servidor:** `/planes` redirige con 301 a `/planes/`; las rutas inexistentes devuelven 404 con la página propia, también en subcarpetas; `/.htaccess` da 403 con la página propia; `/.env` da 404; `security.txt` responde 200 como `text/plain`. `verificar-produccion.sh`: **33 OK / 0 fallas**.
+- **Lighthouse:**
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO* | LCP | CLS |
+|---|---|---|---|---|---|---|
+| Inicio, móvil | 99 | 96 | 100 | 92 | 2,0 s | 0 |
+| Inicio, escritorio | 100 | 96 | 100 | 92 | 0,5 s | 0 |
+| Planes, móvil | 100 | 100 | 100 | 92 | 1,7 s | 0 |
+| Planes, escritorio | 100 | 100 | 100 | 92 | 0,5 s | 0 |
+
+\* La baja de SEO es el mismo artefacto de la vez pasada (`robots.txt` bloqueado por `connect-src 'none'` dentro de Lighthouse) y no afecta a los buscadores. En Inicio, accesibilidad marca contraste de color en algunos textos: es parte del diseño y no se cambió.
+
+**Limitaciones (iguales que antes):** no se probó en LiteSpeed ni en el hosting real; solo se probó en Chromium (Firefox y Safari no están disponibles en este entorno); el modo móvil fue emulado.
+
+### 0.4 Observaciones de contenido (no son de seguridad, no se cambiaron)
+- En `/planes/`, el botón de asesoramiento personalizado abre WhatsApp con el texto "quiero asesoramiento sobre **asesoramiento personalizado**" (palabra repetida).
+- En las preguntas frecuentes de Inicio, la respuesta sobre landing y web comercial habla de "**Business**", pero la tarjeta de Inicio se llama "**Web Comercial**".
+
+### 0.5 Riesgos residuales nuevos
+- Hay que **renovar `security.txt` antes del 01/12/2027**: un archivo vencido indica que el contacto puede no estar vigente.
+- La 404 usa rutas absolutas (`/assets/...`), así que el sitio debe estar en la **raíz del dominio**. Si lo publicás en una subcarpeta, hay que ajustar esas rutas y el `ErrorDocument`.
+
+---
+
 ## 1. Resumen ejecutivo
 
 NexoDesign es un sitio **100 % estático**: una página HTML, sin formularios, sin backend, sin base de datos, sin cookies, sin analítica y sin entradas de usuario. Esa arquitectura ya elimina las clases de vulnerabilidades más graves (inyección SQL, XSS almacenado o reflejado, CSRF, problemas de autenticación). Por eso **no hay hallazgos críticos ni altos**, y no se inventaron.

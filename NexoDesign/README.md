@@ -2,7 +2,7 @@
 
 | Ruta | Contenido |
 |---|---|
-| `public_html/` | **Lo único que se sube a Hostinger** (incluye el `.htaccess` oculto). |
+| `public_html/` | **Lo único que se sube a Hostinger**: Inicio, `planes/`, `404.html`, `assets/`, más los ocultos `.htaccess` y `.well-known/security.txt`. |
 | `INFORME_SEGURIDAD.md` | Auditoría: hallazgos, cambios, CSP, cabeceras, resultados de pruebas y riesgos residuales. |
 | `GUIA_PUBLICACION.md` | Pasos en hPanel, permisos, HSTS y checklist después de publicar. |
 | `herramientas/verificar-produccion.sh` | Comprueba HTTPS, cabeceras, bloqueos y métodos del sitio publicado. |

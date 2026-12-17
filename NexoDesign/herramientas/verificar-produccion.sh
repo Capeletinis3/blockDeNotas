@@ -17,6 +17,16 @@ code=$(curl -s $K -o /dev/null -w '%{http_code}' "$BASE/")
 loc=$(curl -s $K -o /dev/null -w '%{http_code} %{redirect_url}' "http://${DOM%%:*}/" 2>/dev/null)
 case "$loc" in 301\ https://*) pass "http:// redirige con 301 a https:// ($loc)";; *) bad "http:// no redirige a https:// (obtenido: '$loc')";; esac
 
+echo "== 1b. Páginas del sitio"
+pg(){ c=$(curl -s $K -o /dev/null -w '%{http_code}' "$BASE/$1"); [ "$c" = "$2" ] && pass "/$1 -> $c" || bad "/$1 -> $c (se esperaba $2)"; }
+pg "" 200
+pg "planes/" 200
+pg "no-existe-$$" 404
+curl -s $K "$BASE/no-existe-$$" | grep -q 'Página no encontrada' && pass "Página 404 propia" || bad "La 404 no es la propia (revisar ErrorDocument)"
+st=$(curl -s $K "$BASE/.well-known/security.txt")
+echo "$st" | grep -q '^Contact:' && pass "security.txt publicado" || bad "security.txt no accesible"
+exp=$(echo "$st" | sed -n 's/^Expires: *//p'); [ -n "$exp" ] && echo "  [INFO]  security.txt vence: $exp (renovarlo antes)"
+
 echo "== 2. Cabeceras de seguridad"
 H=$(curl -s $K -D - -o /dev/null "$BASE/" | tr -d '\r')
 chk(){ echo "$H" | grep -qi "^$1: .*$2" && pass "$1" || bad "$1 ausente o distinta (se esperaba: $2)"; }

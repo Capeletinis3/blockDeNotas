@@ -1,0 +1,5 @@
+# Política de contacto para reportar vulnerabilidades (RFC 9116).
+# Renovar la fecha de "Expires" antes de que venza (como máximo, un año).
+Contact: mailto:nexodesign924@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en

@@ -48,10 +48,15 @@ Lo que sigue se divide en **(A) lo que ya está resuelto en el código** y **(B)
 Subí **el contenido** de la carpeta `public_html/` de este proyecto (no la carpeta en sí) a `public_html` del servidor:
 
 ```
-.htaccess          ← es un archivo oculto: activá "mostrar archivos ocultos"
+.htaccess          ← archivo oculto: activá "mostrar archivos ocultos"
+.well-known/       ← carpeta oculta, contiene security.txt
+404.html
 index.html
+planes/            ← la página de planes (planes/index.html)
 assets/            ← completa, con sus subcarpetas
 ```
+
+> El sitio tiene que quedar en la **raíz** del dominio (directamente en `public_html`), no en una subcarpeta: la página 404 usa rutas absolutas.
 
 - Por el **Administrador de archivos**: subí un .zip con ese contenido y usá "Extraer". Después **borrá el .zip** del servidor (igual el `.htaccess` lo bloquea con 404, pero no conviene dejarlo).
 - Por **FTP**: usá **FTPS (FTP con TLS explícito)**, o **SFTP** si tu plan tiene SSH. Evitá el FTP sin cifrar.
@@ -128,6 +133,11 @@ Tiene que terminar en `0 fallas`. Repetilo con `www.tudominio.com`.
 - [ ] Los 3 botones de planes abren WhatsApp con el mensaje correspondiente; el botón WhatsApp, el correo y el Instagram abren su destino correcto.
 - [ ] Las preguntas frecuentes se despliegan.
 - [ ] Modo claro y oscuro del sistema se ven igual que antes.
+
+**Páginas y archivos nuevos**
+- [ ] `https://tudominio/planes/` carga, y los enlaces "Ver planes" de Inicio llevan a la sección correcta.
+- [ ] `https://tudominio/cualquier-cosa` muestra la página "Página no encontrada" de Nexo Design, no la del hosting.
+- [ ] `https://tudominio/.well-known/security.txt` muestra el contacto. **Anotá en el calendario renovar su fecha `Expires` antes del 01/12/2027.**
 
 **Exposición**
 - [ ] `https://tudominio/assets/` responde 403 o 404 (sin listado).
