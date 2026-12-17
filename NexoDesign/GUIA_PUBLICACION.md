@@ -100,6 +100,13 @@ El `.htaccess` ya redirige. Si además activás **Forzar HTTPS** en hPanel → S
 ### Paso 8: DNS (recomendado)
 - Si tu DNS lo permite, creá un registro **CAA** que autorice solo a la autoridad certificadora que emite tu SSL. Antes, consultá en hPanel cuál es: si ponés la equivocada, el certificado no se va a poder renovar.
 
+### Alternativa: publicar como app Node.js (conector de Hostinger)
+Si el dominio se publica con el conector de Hostinger (sitios "headless"), el sitio corre como **app Node.js** y Hostinger **no aplica el `.htaccess`**. Para ese caso está `servidor-node/server.js`: un servidor sin dependencias externas que reproduce las mismas reglas (cabeceras, CSP con Trusted Types, solo GET/HEAD, 404 para ocultos y respaldos, redirección a https, página 404 y caché).
+- Armá el paquete con `bash herramientas/empaquetar-node.sh`: deja `package.json` y `server.js` en la raíz y el sitio en `public/`, sin el `.htaccess`.
+- Configuración de compilación: Node 22, `npm`, script de compilación `build` (comprueba que estén todas las páginas) y arranque con `npm start`.
+- HSTS sigue apagado. Se activa con la variable de entorno `HSTS` (`max-age=300` primero, `max-age=31536000` después) y solo cuando HTTPS esté confirmado.
+- Después de publicar, corré igual `herramientas/verificar-produccion.sh` contra el dominio.
+
 ---
 
 ## C. Checklist después de publicar

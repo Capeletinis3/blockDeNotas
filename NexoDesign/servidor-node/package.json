@@ -1,0 +1,12 @@
+{
+  "name": "nexodesign",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor estático sin dependencias para publicar NexoDesign como app Node.js en Hostinger",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node server.js --check",
+    "start": "node server.js"
+  }
+}
