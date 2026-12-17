@@ -38,6 +38,14 @@ Esta actualización audita la versión definitiva que enviaste (`public_html.zip
 
 **Lo que no se tocó:** `index.html`, el contenido de `planes/index.html` (solo se formateó, ver U5), `planes.css`, `styles.css`, `main.js`, imágenes, videos y fuentes. Son **idénticos byte a byte** a tu zip (verificado: el HTML servido es igual al tuyo en todas las pruebas).
 
+
+**Cambios de contenido pedidos (17/12/2026):**
+- Se quitó de `/planes/` la sección "04 / Operaciones conectadas: Sistemas empresariales a medida" (Business Dashboard, Business Management, CRM, Inventory Management, Business Automation, Integrations y Custom Software) y su botón "Sistemas a medida" del menú de categorías. Las secciones siguientes se renumeraron: Mantenimiento 05→04, Estándares 06→05, Transparencia 07→06.
+- Se quitó el enlace "Inicio" del encabezado de `/planes/`.
+- En la navbar de Inicio, "Planes" ahora lleva a la subpágina `planes/` (antes bajaba a la sección de planes de la misma página).
+- Los dos enlaces de Inicio que iban a `planes/#sistemas-a-medida` ahora van a `planes/`, para no dejar anclas rotas.
+- Verificado después de los cambios: 0 enlaces o anclas rotos, 0 IDs duplicados, HTML válido, y 0 errores, 0 violaciones de CSP y 0 hosts de terceros en ambas páginas (escritorio y móvil, claro y oscuro). El clic en "Planes" de la navbar llega a `/planes/`.
+
 ### 0.3 Resultados reales de las pruebas de esta versión
 Mismo entorno que antes (Apache 2.4.58 con el `.htaccess` real, Chromium 158 vía Playwright, Lighthouse 12).
 
