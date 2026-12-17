@@ -34,8 +34,9 @@ Esta actualización audita la versión definitiva que enviaste (`public_html.zip
 | U2 | **`/.well-known/security.txt`** (RFC 9116), con el correo comercial público como contacto y vencimiento el 01/12/2027. | Les da a los investigadores de seguridad una vía para avisarte de un problema en lugar de publicarlo. Usa solo información que ya es pública. |
 | U3 | Caché `no-cache` también para `.txt`. | Que una actualización de `security.txt` se vea enseguida. |
 | U4 | `verificar-produccion.sh` comprueba además `/planes/`, la 404 propia y el `security.txt`. | Verificación después de publicar. |
+| U5 | `planes/index.html` pasó de 16 líneas (el cuerpo entero en una línea de ~40.000 caracteres) a 869 líneas indentadas. Los saltos se agregaron **solo entre elementos de bloque**; el contenido de párrafos, títulos, celdas y elementos en línea (`.btn`, `.tag`) no se tocó. Script: `herramientas/pruebas/formatear-html.py`. | Mantenibilidad: con el código legible es más fácil revisar cambios y no romper etiquetas. No cambia la seguridad. Verificado: DOM equivalente (sin contar espacios entre bloques), texto visible idéntico, capturas idénticas en las 6 combinaciones de planes y HTML válido. |
 
-**Lo que no se tocó:** `index.html`, `planes/index.html`, `planes.css`, `styles.css`, `main.js`, imágenes, videos y fuentes. Son **idénticos byte a byte** a tu zip (verificado: el HTML servido es igual al tuyo en todas las pruebas).
+**Lo que no se tocó:** `index.html`, el contenido de `planes/index.html` (solo se formateó, ver U5), `planes.css`, `styles.css`, `main.js`, imágenes, videos y fuentes. Son **idénticos byte a byte** a tu zip (verificado: el HTML servido es igual al tuyo en todas las pruebas).
 
 ### 0.3 Resultados reales de las pruebas de esta versión
 Mismo entorno que antes (Apache 2.4.58 con el `.htaccess` real, Chromium 158 vía Playwright, Lighthouse 12).
