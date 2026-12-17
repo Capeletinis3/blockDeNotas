@@ -43,7 +43,7 @@ Esta actualización audita la versión definitiva que enviaste (`public_html.zip
 - Se quitó de `/planes/` la sección "04 / Operaciones conectadas: Sistemas empresariales a medida" (Business Dashboard, Business Management, CRM, Inventory Management, Business Automation, Integrations y Custom Software) y su botón "Sistemas a medida" del menú de categorías. Las secciones siguientes se renumeraron: Mantenimiento 05→04, Estándares 06→05, Transparencia 07→06.
 - Se quitó el enlace "Inicio" del encabezado de `/planes/`.
 - En la navbar de Inicio, "Planes" ahora lleva a la subpágina `planes/` (antes bajaba a la sección de planes de la misma página).
-- Los dos enlaces de Inicio que iban a `planes/#sistemas-a-medida` ahora van a `planes/`, para no dejar anclas rotas.
+- Los dos enlaces de Inicio que iban a `planes/#sistemas-a-medida` (el servicio "04 Sistemas a medida" y el botón de la tarjeta "Sistemas a Medida") ahora abren WhatsApp con el mensaje "Hola, quiero asesoramiento sobre sistemas a medida.", con `rel="noopener noreferrer"`. Sus textos pasaron de "Ver planes" a "Consultar" y de "Explorar soluciones" a "Consultar por WhatsApp", para que coincidan con el destino.
 - Verificado después de los cambios: 0 enlaces o anclas rotos, 0 IDs duplicados, HTML válido, y 0 errores, 0 violaciones de CSP y 0 hosts de terceros en ambas páginas (escritorio y móvil, claro y oscuro). El clic en "Planes" de la navbar llega a `/planes/`.
 
 ### 0.3 Resultados reales de las pruebas de esta versión
